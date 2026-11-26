@@ -35,6 +35,7 @@ and MERGE/upsert logic.
 - **Unique products:** 1,862
 - **Geography:** 531 cities, 49 states, 4 regions (Central, East, South, West)
 - **Categories:** Furniture, Office Supplies, Technology (17 sub-categories)
+- **Currency:** USD
 
 The raw file was imported into SQL Server as a single staging table (`SAMPLE_SUPERSTORE`)
 and then split into a normalized schema — see `SQL/02_Table_Creation.sql`.
@@ -64,13 +65,13 @@ and then split into a normalized schema — see `SQL/02_Table_Creation.sql`.
 1. How many orders resulted in a loss, and which products/categories are unprofitable?
 2. Which region and state generate the highest sales and profit?
 3. Who are the top customers by total sales, and how much of revenue do they drive?
-4. Which category has the highest sales but the weakest margin?
+4. Which category earns strong sales but a weak profit margin?
 5. What is the monthly sales trend across the four-year period?
 6. Which customers have purchased both Furniture and Technology?
 7. Which products have never been sold?
 8. What is each customer's order gap (days between consecutive orders)?
 9. For every region, who are the top 3 customers by sales?
-10. How can duplicate customer records be reconciled without deleting history (`MERGE` + soft delete)?
+10. How can a customer master table be synced with a new file (update, insert, mark inactive) without deleting history (`MERGE` + soft delete)?
 
 *(70+ individual business requirements are solved end-to-end in `SQL/06_Business_Problems.sql`
 and `SQL/07_Advanced_SQL.sql`, each with the original business framing kept as a comment.)*
@@ -109,28 +110,37 @@ E-Commerce-SQL-Analysis/
 │       └── Customer_Segmentation.csv
 │
 └── Screenshots/
-    └── (see Screenshots/README.md for the recommended list of 10-12 screenshots)
 ```
 
 ---
 
 ## Key Business Insights
 - **Technology and Office Supplies drive nearly all profit** — margins of ~17.4% and ~17.0%
-  respectively — while **Furniture converts sales into profit at only ~2.5%**, despite having
-  the highest total sales of the three categories.
+  respectively — while **Furniture converts sales into profit at only ~2.5%**, despite
+  generating ~$742K in sales, more than Office Supplies.
 - **Tables and Bookcases (Furniture sub-categories) are net loss-makers**: Tables lost about
-  ₹17,725 and Bookcases about ₹3,473 overall, even though Tables alone generated over
-  ₹206,000 in sales — a classic "high revenue, negative margin" red flag for management.
-- **West is the strongest region** — highest total sales (~₹725K) and highest profit
-  (~₹108K) — while **South has the lowest total sales** despite reasonable margins.
-- **The top 10 customers by sales range from ~₹14.5K to ~₹25K each**, and the top 20
-  customers account for roughly **11.5% of total revenue** — a moderately concentrated
-  customer base, not extreme dependency on a few accounts.
-- Total dataset-wide: **~₹22.97 lakh in sales** and **~₹2.86 lakh in profit** (~12.5%
-  blended margin) across 5,009 orders.
+  $17,725 and Bookcases about $3,473 overall, even though Tables alone generated over
+  $206,000 in sales — a classic "high revenue, negative margin" red flag for management.
+- **West is the strongest region** — highest total sales (~$725K) and highest profit
+  (~$108K) — while **South has the lowest total sales** (~$392K) despite reasonable margins.
+- **The top 10 customers by sales range from ~$12.1K to ~$25K each** (Sean Miller leads at
+  ~$25K), and the top 20 customers account for roughly **11.5% of total revenue** — a
+  moderately concentrated customer base, not extreme dependency on a few accounts.
+- Dataset-wide totals: **~$2.30M in sales** and **~$286K in profit** (~12.5% blended
+  margin) across 5,009 orders.
 - Data quality was mostly clean: only 1 record had a NULL `Profit` value and 0 had NULL
   `Sales`/`Customer_Name` — but the **Product dimension had duplicate `PRODUCT_ID`s**
   that had to be resolved with `ROW_NUMBER()` before building the normalized `PROD` table.
+
+---
+
+## Screenshots
+*(Add screenshots here after uploading them to the `Screenshots/` folder, for example:)*
+
+```
+![Top 10 Customers](Screenshots/04_Top_10_Customers.png)
+![Category Profit](Screenshots/05_Category_Profit.png)
+```
 
 ---
 
